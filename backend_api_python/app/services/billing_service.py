@@ -83,9 +83,20 @@ class BillingService:
         self._config_cache_time = 0
     
     def is_billing_enabled(self) -> bool:
-        """检查是否启用计费"""
-        config = self.get_billing_config()
-        return config.get('enabled', False)
+        """检查是否启用计费
+
+        Paywall removed: billing is force-disabled at the code level so every
+        feature is free to use, regardless of the BILLING_ENABLED env / Settings
+        value. This is the global kill switch the rest of the codebase relies on:
+        ``check_and_consume`` short-circuits to success when billing is off, and
+        every credit-charging call site (fast_analysis, strategy AI, indicator
+        AI, trading_executor AI filter, portfolio_monitor) is guarded by this
+        method, so nothing is ever gated behind credits.
+
+        The config plumbing below is intentionally left intact so the Settings
+        UI and billing snapshot still render; it just no longer gates access.
+        """
+        return False
     
     def get_feature_cost(self, feature: str) -> int:
         """获取指定功能的积分消耗，0 表示免费"""
