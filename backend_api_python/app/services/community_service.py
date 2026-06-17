@@ -922,8 +922,13 @@ class CommunityService:
                 asset_type = str(indicator.get('asset_type') or 'indicator').strip().lower()
                 is_vip, _ = self.billing.get_user_vip_status(buyer_id)
 
-                # VIP-free indicator: VIP users can get it without credits charge
-                effective_price = 0.0 if (vip_free and is_vip) else price
+                # Paywall removed: community indicators are free to acquire for
+                # everyone. We force the effective price to 0 so the credit
+                # check/deduction below is skipped and any user can use any
+                # published indicator without spending credits or holding VIP.
+                # (Original gating kept for reference: VIP got vip_free items
+                # free, everyone else paid ``price``.)
+                effective_price = 0.0
                 
                 # 2. 检查是否购买自己的指标
                 if seller_id == buyer_id:
